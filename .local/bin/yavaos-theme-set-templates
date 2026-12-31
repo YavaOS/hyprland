@@ -412,7 +412,7 @@ render_templates() {
         output = ARGV[i + 1]
         # RT holds the terminator each line was read with, so a template that
         # ends without a newline renders without one, as sed left it.
-        while ((getline line < template) > 0) printf "%s%s", render(line), RT > output
+        while ((getline line < template) > 0) printf "%s%s", render(line), ("version" in PROCINFO ? RT : ORS) > output
         close(template)
         close(output)
         # A template with no lines still leaves its output file behind.

@@ -77,11 +77,13 @@ QtObject {
   }
 
   function glassColor(base) {
+    var opacity = pickAlpha("controls.glass-alpha", 0.42)
+    if (opacity >= 1) return base
     return Qt.rgba(
       base.r * 0.85 + accent.r * 0.15,
       base.g * 0.85 + accent.g * 0.15,
       base.b * 0.85 + accent.b * 0.15,
-      Math.min(base.a, 0.42))
+      Math.min(base.a, opacity))
   }
 
   readonly property QtObject bar: QtObject {

@@ -10,7 +10,7 @@ import Quickshell.Io
 // rounding, gap to screen edges, state affordances, spacing, typography
 // scale, and bar dimensions.
 //
-// `cornerRadius` mirrors Hyprland's `decoration:rounding`. `gapsOut` is
+// `windowRadius` mirrors Hyprland's `decoration:rounding`. `gapsOut` is
 // half of Hyprland's `general:gaps_out` — Hyprland's value works well as
 // a window-to-window gap but feels too cavernous when used as the
 // distance from a panel/notification to the screen edge, so the shell
@@ -30,7 +30,8 @@ import Quickshell.Io
 QtObject {
   id: root
 
-  property int cornerRadius: 0
+  property int windowRadius: 0
+  readonly property int cornerRadius: styleNum("panel-radius", windowRadius)
   property int gapsOut: 5
 
   // ---------------------------------------------------------- state tokens
@@ -264,17 +265,11 @@ QtObject {
 
   // ---------------------------------------------------------- typography
   //
-  // `fontFamily` defaults to "monospace" so the bar and every qs.Ui
-  // component follows the fontconfig alias `yavaos-font-set` writes.
-  // Themes can override per-token via [font] in shell.toml, but the
-  // family stays system-wide.
-  property string fontFamily: "VictorMono Nerd Font"
+  readonly property string fontFamily: styleString("ui-family", "VictorMono Nerd Font")
 
-  // The concrete family `monospace` resolves to right now, e.g.
-  // "JetBrainsMono Nerd Font". Bind `font.family` to `fontFamily` (so the
-  // alias path keeps working when the user runs `yavaos font set`), but
-  // read `resolvedFontFamily` when you want to *display* what's drawing.
-  property string resolvedFontFamily: "monospace"
+  // The gallery shows the actual family chosen by fontconfig.
+  property string resolvedFontFamily: fontFamily
+  onFontFamilyChanged: if (fcMatchProc) resolveFontFamily()
 
   // The only sanity floor is 1px. Themes and users can make this as large
   // as they like; if the shell gets ridiculous, that's their call.
@@ -363,7 +358,7 @@ QtObject {
   property bool reduceMotion: false
 
   function duration(ms) {
-    return reduceMotion ? 0 : ms
+    return reduceMotion ? 0 : Math.round(ms * styleNum("motion-ms", 180) / 180)
   }
 
   function refresh() {
@@ -380,7 +375,7 @@ QtObject {
     try {
       var json = JSON.parse(raw || "{}")
       var n = Number(json.int)
-      if (isFinite(n) && n >= 0) cornerRadius = n
+      if (isFinite(n) && n >= 0) windowRadius = n
     } catch (e) {
       // hyprctl missing / Hyprland not running — leave the previous value.
     }
@@ -512,7 +507,7 @@ QtObject {
 
   property Process fcMatchProc: Process {
     id: fcMatchProc
-    command: ["fc-match", "-f", "%{family[0]}", "monospace"]
+    command: ["fc-match", "-f", "%{family[0]}", root.fontFamily]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {

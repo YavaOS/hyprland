@@ -13,8 +13,8 @@ active           = "#a55555"
 # top/bottom bars; size-vertical is the width of left/right bars. With
 # scale-with-font enabled, these grow/shrink with [font] base-size.
 scale-with-font  = true
-size-horizontal  = 30
-size-vertical    = 28
+size-horizontal = 36
+size-vertical = 36
 
 [hyprland]
 # Shared Hyprland-derived border tokens. Surface sections reference these so
@@ -32,10 +32,10 @@ active-border-foreground = "#cdd6f4"
 # normal-border-width-left override the list. Each *-border accepts either a
 # solid color or a Hyprland-style gradient, e.g. "rgba(...) rgba(...) 45deg".
 normal-color        = "#cdd6f4"
-normal-fill-alpha   = 0.04
+normal-fill-alpha = 0.04
 normal-border       = "#cdd6f4"
 normal-border-width = 1
-normal-border-alpha = 0.4
+normal-border-alpha = 0.22
 
 # Hover-cursor: mouse hover and the panel keyboard cursor.
 hover-cursor-color        = "#cdd6f4"
@@ -54,8 +54,8 @@ focus-border-width = 1
 focus-border-alpha = 0.25
 
 # Selected: persistent chosen/current state.
-selected-color        = "#cdd6f4"
-selected-fill-alpha   = 0.18
+selected-color = "accent"
+selected-fill-alpha = 0.14
 selected-border       = "#cdd6f4"
 selected-border-width = 0
 selected-border-alpha = 1.0
@@ -63,6 +63,10 @@ selected-border-alpha = 1.0
 # Momentary fills.
 pressed-fill-alpha   = 0.22
 selection-fill-alpha = 0.35
+panel-radius = 18
+motion-ms = 180
+ui-family = "Inter"
+glass-alpha = 0.85
 
 [spacing]
 # `scale` multiplies shared margins, gaps, padding, controls, and panel
@@ -125,7 +129,7 @@ base-size = 12
 # widths accept one CSS-style scalar/list: N, "Y X", "T X B", or "T R B L";
 # individual border-width-top/right/bottom/left keys override the list.
 background       = "#1e1e2e"
-background-alpha = 1.0
+background-alpha = 0.85
 text             = "#cdd6f4"
 border           = "hyprland.active-border"
 border-alpha     = 1.0
@@ -142,7 +146,7 @@ border-alpha     = 1.0
 
 [notifications]
 background       = "#1e1e2e"
-background-alpha = 1.0
+background-alpha = 0.85
 text             = "#cdd6f4"
 # Conventionally matches the Hyprland active-window border. Border accepts
 # either a solid color or the full active-border gradient.
@@ -157,7 +161,7 @@ countdown        = "#89b4fa"
 # dim layer behind the card; background is the card itself. Defaults
 # mirror [menu] with the card at 0.95 to preserve the legacy translucency.
 background                = "#1e1e2e"
-background-alpha          = 0.95
+background-alpha = 0.85
 text                      = "#cdd6f4"
 border                    = "hyprland.active-border-foreground"
 border-alpha              = 1.0
@@ -174,7 +178,7 @@ selected-border-alpha     = 0.25
 # go from 0 (invisible) to 1 (opaque). scrim is the full-screen dim layer
 # behind the card. Clipboard and emojis inherit these tokens.
 background                = "#1e1e2e"
-background-alpha          = 1.0
+background-alpha = 0.85
 text                      = "#cdd6f4"
 border                    = "hyprland.active-border-foreground"
 border-alpha              = 1.0

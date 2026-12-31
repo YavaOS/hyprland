@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+# yavaos:hidden=true
+"""Apply a preset inside the theme staging directory before activation."""
+import json
+import re
+import sys
+import tomllib
+from pathlib import Path
+
+directory = Path(sys.argv[1])
+preset = Path(sys.argv[2])
+settings = tomllib.loads(preset.read_text())
+window = settings.pop("window")
+motion = settings["controls"]["motion-ms"]
+
+# Keep comments and theme-specific keys. The shell reads one scalar per line.
+shell = directory / "shell.toml"
+sections = re.split(r"(?m)^(?=\[[\w-]+\])", shell.read_text())
+for index, section in enumerate(sections):
+    header = re.match(r"\[([\w-]+)\]", section)
+    if not header:
+        continue
+    for key, value in settings.pop(header[1], {}).items():
+        line = f"{key} = {json.dumps(value)}"
+        section, count = re.subn(rf"(?m)^[ \t]*{re.escape(key)}\s*=.*$", line, section)
+        if not count:
+            section = section.rstrip() + "\n" + line + "\n\n"
+    sections[index] = section
+for name, values in settings.items():
+    sections.append(f"\n[{name}]\n")
+    sections.extend(f"{k} = {json.dumps(v)}\n" for k, v in values.items())
+result = "".join(sections)
+tomllib.loads(result)
+shell.write_text(result)
+
+# Numeric and boolean tokens have the same literal syntax in JSON and Lua.
+window["motion_ms"] = motion
+lines = ["return {"]
+for key, value in window.items():
+    if not re.fullmatch(r"[a-z_]+", key) or type(value) not in (int, bool):
+        raise ValueError(f"Invalid window token: {key}")
+    lines.append(f"  {key} = {json.dumps(value)},")
+(directory / "appearance.lua").write_text("\n".join(lines + ["}", ""]))
+(directory / "appearance.name").write_text(preset.stem + "\n")

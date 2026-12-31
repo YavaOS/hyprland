@@ -1,0 +1,14 @@
+#!/bin/bash
+# yavaos:summary=Show or switch the desktop appearance independently of the palette
+# yavaos:args=[glass|minimal|material]
+set -euo pipefail
+current="$HOME/.config/yavaos/current"
+if (( $# == 0 )); then
+  cat "$current/theme/appearance.name" 2>/dev/null || echo legacy
+  exit
+fi
+[[ $# == 1 && $1 =~ ^(glass|minimal|material)$ ]] || {
+  echo "Usage: yavaos-appearance [glass|minimal|material]" >&2
+  exit 2
+}
+YAVAOS_APPEARANCE="$1" exec yavaos-theme-set "$(<"$current/theme.name")"

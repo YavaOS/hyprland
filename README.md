@@ -17,11 +17,42 @@ Ensure `$HOME/.local/bin` is in your `PATH`. When launching Hyprland, select `~/
 
 - Edit `~/.config/hypr` for monitors, input, window rules, bindings and autostart.
 - Edit `~/.config/yavaos/shell.json` for the bar, launcher and desktop widgets.
-- Add themes under `~/.config/yavaos/themes/<name>` and select one with `yavaos-theme-set <name>`. The initial theme is Tokyo Night.
+- Add themes under `~/.config/yavaos/themes/<name>` and select one with `yavaos-theme-set <name>`. The bundled desktop starts with Catppuccin and Glass.
 - Edit the menu at `~/.config/yavaos/yavaos-menu.jsonc`.
 - Keep your own overrides in the personal configs; shared Hyprland defaults live in `~/.config/hypr/defaults` and theme templates in `~/.config/yavaos/themed`.
 
 The copy commands overwrite matching files. Back up any existing configuration you want to keep before running them.
+
+## Appearance
+
+Theme switching requires Python 3.11 or newer. Install Inter, Vazirmatn,
+JetBrainsMono Nerd Font and Symbols Nerd Font Mono for the intended Latin,
+Persian, terminal and icon glyphs. Yava Midnight specifies Papirus-Dark.
+
+```sh
+yavaos-theme-set yava-midnight
+yavaos-appearance material
+yavaos-appearance                 # show the active preset
+```
+
+| Preset | Bar | Window / panel radius | Surface opacity | Base motion |
+| --- | ---: | ---: | ---: | ---: |
+| `glass` | 36 px | 12 / 18 px | 85% | 180 ms |
+| `minimal` | 28 px | 4 / 6 px | 100% | 90 ms |
+| `material` | 40 px | 16 / 24 px | 96% | 240 ms |
+
+The selected preset persists across palette changes.
+To return to the bundled look, run `yavaos-theme-set catppuccin` followed by
+`yavaos-appearance glass`. An existing wallpaper stays in place. Select
+`01-lunar.jpg` in the background picker for the matching Midnight artwork.
+
+Edit `~/.config/yavaos/appearance/<preset>.toml` and reapply the preset to
+regenerate the shell and Hyprland settings. The shell still reads personal
+overrides from `~/.config/yavaos/shell.toml` last. Bar dimensions scale with
+font size. The opacity column applies to glassy bars and panel surfaces.
+Explicit Hyprland toggles load last, including the reduced-motion setting.
+Run `python3 tests/appearance.py` from the repository to check all palettes
+and presets in a temporary home directory.
 
 ## Firefox theme
 

@@ -1,0 +1,36 @@
+[window]
+rounding = 4
+gaps_in = 2
+gaps_out = 4
+border_size = 1
+blur = false
+shadow = false
+
+[bar]
+size-horizontal = 28
+size-vertical = 28
+
+[spacing]
+scale = 0.9
+
+[controls]
+panel-radius = 6
+motion-ms = 90
+ui-family = "Inter"
+glass-alpha = 1.0
+normal-fill-alpha = 0.0
+normal-border-alpha = 0.22
+selected-color = "accent"
+selected-fill-alpha = 0.14
+
+[popups]
+background-alpha = 1.0
+
+[notifications]
+background-alpha = 1.0
+
+[menu]
+background-alpha = 1.0
+
+[launcher]
+background-alpha = 1.0

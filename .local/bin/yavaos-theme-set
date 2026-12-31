@@ -17,6 +17,9 @@ if [[ ! -f $staging/colors.toml ]]; then
 fi
 [[ -f $staging/colors.toml ]] || { echo "Theme has no colors.toml: $name" >&2; exit 1; }
 YAVAOS_NEXT_THEME_DIR="$staging" yavaos-theme-set-templates
+preset=${YAVAOS_APPEARANCE:-$(cat "$current/theme/appearance.name" 2>/dev/null || echo glass)}
+[[ $preset =~ ^(glass|minimal|material)$ ]] || { echo "Invalid appearance" >&2; exit 2; }
+yavaos-appearance-render "$staging" "$HOME/.config/yavaos/appearance/$preset.toml"
 previous="$current/theme.previous.$(date +%s%N)"
 if [[ -e $current/theme || -L $current/theme ]]; then
   mv -- "$current/theme" "$previous"
