@@ -499,8 +499,8 @@ Panel {
   }
 
   visible: adapter !== null
-  implicitWidth: button.implicitWidth
-  implicitHeight: button.implicitHeight
+  implicitWidth: setting("compact", false) ? 0 : button.implicitWidth
+  implicitHeight: setting("compact", false) ? 0 : button.implicitHeight
 
   // BlueZ rejects StartDiscovery while the adapter is still powering up, and
   // discovery can also time out on its own. While the panel is open, keep
@@ -650,6 +650,8 @@ Panel {
   }
 
   BarIconButton {
+    opacity: root.setting("compact", false) ? 0 : 1
+    enabled: !root.setting("compact", false)
     id: button
     anchors.fill: parent
     bar: root.bar

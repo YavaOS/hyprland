@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Tint the staged Midnight palette using a representative wallpaper hue."""
+import colorsys
+import re
+import sys
+from pathlib import Path
+
+try:
+    from PIL import Image
+except ImportError:
+    sys.exit("Wallpaper colors require Python Pillow (python-pillow on Arch).")
+
+
+def wallpaper_hue(path):
+    with Image.open(path) as image:
+        image.thumbnail((160, 160))
+        sample = image.convert("RGB").quantize(colors=12).convert("RGB")
+    candidates = []
+    for count, rgb in sample.getcolors():
+        hue, light, saturation = colorsys.rgb_to_hls(*(channel / 255 for channel in rgb))
+        # Prefer common midtones. Near-black pixels often have noisy hues.
+        score = count ** 0.6 * saturation * min(light, 1 - light)
+        candidates.append((score, hue))
+    score, hue = max(candidates)
+    return hue if score > 0.1 else 0.61
+
+
+def tint(path, hue):
+    def color(light, saturation, offset=0):
+        rgb = colorsys.hls_to_rgb((hue + offset) % 1, light, saturation)
+        return "#" + "".join(f"{round(c * 255):02x}" for c in rgb)
+
+    colors = {
+        "accent": color(.78, .76), "magenta": color(.79, .64, .1),
+        "background": color(.075, .19), "surface": color(.115, .18),
+        "lighter_background": color(.16, .19), "border": color(.26, .18),
+        "dark_background": color(.055, .18), "darker_background": color(.04, .18),
+        "selection": color(.25, .31), "foreground": color(.92, .23),
+        "muted": color(.68, .14),
+    }
+    colors.update(selection_foreground=colors["background"],
+                  selection_background=colors["accent"], black=colors["surface"])
+    text = path.read_text()
+    for key, value in colors.items():
+        text, count = re.subn(rf"^{key}\s*=.*$", f'{key} = "{value}"', text, flags=re.M)
+        if count != 1:
+            sys.exit(f"Invalid Midnight palette key: {key}")
+    path.write_text(text)
+
+
+if __name__ == "__main__":
+    try:
+        tint(Path(sys.argv[2]), wallpaper_hue(sys.argv[1]))
+    except (OSError, Image.DecompressionBombError) as error:
+        sys.exit(str(error))

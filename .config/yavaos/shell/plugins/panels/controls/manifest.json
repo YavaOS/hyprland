@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "yavaos.controls",
+  "name": "Control center",
+  "version": "1.0.0",
+  "author": "YavaOS",
+  "description": "Quick settings and notification history",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Control center",
+    "description": "Quick settings and notification history",
+    "category": "System",
+    "allowMultiple": false
+  }
+}

@@ -30,6 +30,10 @@
         {
           "global": true,
           "id": "yavaos.workspaces"
+        },
+        {
+          "id": "yavaos.active-window",
+          "maxWidth": 180
         }
       ],
       "right": [
@@ -40,22 +44,29 @@
           "id": "yavaos.tray"
         },
         {
-          "id": "yavaos.bluetooth"
+          "id": "yavaos.bluetooth",
+          "compact": true
         },
         {
-          "id": "yavaos.network"
+          "id": "yavaos.network",
+          "compact": true
         },
         {
-          "id": "yavaos.audio"
+          "id": "yavaos.audio",
+          "compact": true
         },
         {
           "id": "yavaos.microphone"
         },
         {
-          "id": "yavaos.monitor"
+          "id": "yavaos.monitor",
+          "compact": true
         },
         {
           "id": "yavaos.power"
+        },
+        {
+          "id": "yavaos.controls"
         }
       ]
     },

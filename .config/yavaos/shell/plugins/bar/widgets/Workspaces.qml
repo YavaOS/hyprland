@@ -275,7 +275,18 @@ BarWidget {
         opacity: occupied || shown ? 1 : 0.5
         horizontalMargin: 6
         verticalPadding: 6
-        fixedWidth: root.vertical ? root.barSize : Style.space(20)
+        fixedWidth: root.vertical ? root.barSize : Style.space(shown ? 32 : 20)
+        Behavior on fixedWidth { NumberAnimation { duration: Style.duration(150) } }
+        Rectangle {
+          z: -1
+          anchors.centerIn: parent
+          width: parent.width - 2
+          height: parent.height * 0.78
+          radius: height / 2
+          color: Color.accent
+          opacity: parent.shown ? 0.24 : 0
+          Behavior on opacity { NumberAnimation { duration: Style.duration(150) } }
+        }
         fixedHeight: root.barSize
         onPressed: function() {
           if (shown) root.cycleLayout()

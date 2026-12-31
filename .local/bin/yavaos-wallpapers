@@ -1,0 +1,19 @@
+#!/bin/bash
+# yavaos:summary=Browse wallpapers or apply a wallpaper-derived palette
+# yavaos:args=[--dynamic] [image]
+set -euo pipefail
+dynamic=false
+if [[ ${1:-} == --dynamic ]]; then dynamic=true; shift; fi
+image=${1:-}
+if [[ -z $image ]]; then
+  image=$(yavaos-theme-bg-switcher)
+  [[ -n $image ]] || exit 0
+fi
+image=$(realpath -e -- "$image")
+if ! $dynamic; then
+  exec yavaos-theme-bg-set "$image"
+fi
+if ! YAVAOS_PALETTE_IMAGE="$image" yavaos-theme-set yava-midnight; then
+  notify-send "Wallpaper colors" "Could not generate colors. Choose a still image and check Python Pillow." || true
+  exit 1
+fi

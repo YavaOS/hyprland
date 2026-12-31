@@ -130,6 +130,7 @@ Panel {
   // The hero switch is the Wi-Fi radio, so it only exists when there is a
   // radio to switch. On a wired box it would otherwise sit there reading
   // "off" beside a perfectly live Ethernet connection.
+  readonly property bool wifiOn: Networking.wifiEnabled
   readonly property bool canToggleWifi: networkManagerAvailable && wifiStationAvailable
   readonly property int qrHeaderIndex: canShareWifi ? 0 : -1
   readonly property int speedHeaderIndex: canRunSpeedTest ? (canShareWifi ? 1 : 0) : -1
@@ -902,8 +903,8 @@ Panel {
     runNetworkAction("forget", net ? networkForSsid(net.ssid) : null, function(network) { network.forget() })
   }
 
-  implicitWidth: button.implicitWidth
-  implicitHeight: button.implicitHeight
+  implicitWidth: setting("compact", false) ? 0 : button.implicitWidth
+  implicitHeight: setting("compact", false) ? 0 : button.implicitHeight
 
   Component.onCompleted: refresh()
 
@@ -1075,6 +1076,8 @@ Panel {
   }
 
   BarIconButton {
+    opacity: root.setting("compact", false) ? 0 : 1
+    enabled: !root.setting("compact", false)
     id: button
     anchors.fill: parent
     bar: root.bar

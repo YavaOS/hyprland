@@ -491,12 +491,16 @@ Item {
   }
 
   function runNextPopupFileJob() {
-    if (readHistoryProc.running || popupFileProc.running) return
+    if (centerRead.running || readHistoryProc.running || popupFileProc.running) return
     if (popupFileQueue.length === 0) return
 
     var job = popupFileQueue[0]
     popupFileQueue = popupFileQueue.slice(1)
 
+    if (job.center) {
+      centerRead.running = true
+      return
+    }
     if (job.read) {
       startHistoryRead()
       return
@@ -625,13 +629,31 @@ Item {
     enqueuePopupFileJob(command, done)
   }
 
+  // The center reads a snapshot without replaying or dismissing live toasts.
+  property var centerRows: []
+  function refreshCenter() {
+    if (popupFileQueue.some(job => job.center)) return
+    popupFileQueue = popupFileQueue.concat([{ center: true }])
+    runNextPopupFileJob()
+  }
+  Process {
+    id: centerRead
+    onExited: service.runNextPopupFileJob()
+    command: ["bash", "-c", 'awk 1 "$1"/*.json 2>/dev/null || true', "--", service.historyDir]
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: service.centerRows = NotificationLogic.historyRows(
+        text, [], NotificationUrgency.Normal, service.historyLimit)
+    }
+  }
+
   function clearHistory() {
     enqueuePopupFileJob(["bash", "-c",
       "for f in \"$1\"/*.json; do\n" +
       "  [[ -e $f ]] || continue\n" +
       "  stale=\"${f##*/}\"\n" +
       "  rm -f \"$f\" \"$2/${stale%.json}\"-*\n" +
-      "done", "--", historyDir, imagesDir])
+      "done", "--", historyDir, imagesDir], function() { service.refreshCenter() })
   }
 
   // A restart can kill a queued job between its cp and its JSON write,

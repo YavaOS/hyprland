@@ -8,7 +8,11 @@
 theme_name=$(cat "$HOME/.config/yavaos/current/theme.name" 2>/dev/null)
 current_background=$(readlink -f "$HOME/.config/yavaos/current/background" 2>/dev/null)
 
-yavaos-menu-images \
-  --selected "$current_background" \
-  "$HOME/.config/yavaos/current/theme/backgrounds" \
-  "$HOME/.config/yavaos/backgrounds/$theme_name"
+root="$HOME/.config/yavaos"
+# Stable source paths survive switching themes.
+shopt -s nullglob
+dirs=("$HOME/Pictures/Wallpapers" "$root"/themes/*/backgrounds "$root"/backgrounds/*)
+if [[ $current_background == "$root/current/theme/backgrounds/"* ]]; then
+  current_background="$root/themes/$theme_name/backgrounds/${current_background##*/}"
+fi
+yavaos-menu-images --filterable --show-labels --lazy-thumbnails --selected "$current_background" "${dirs[@]}"

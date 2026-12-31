@@ -656,8 +656,8 @@ Panel {
     return Model.streamRepresentsPlayer(node, player, mprisPlayers, audioStreams)
   }
 
-  implicitWidth: button.implicitWidth
-  implicitHeight: button.implicitHeight
+  implicitWidth: setting("compact", false) ? 0 : button.implicitWidth
+  implicitHeight: setting("compact", false) ? 0 : button.implicitHeight
 
   PwObjectTracker { objects: root.candidateSinks }
   PwObjectTracker { objects: root.candidateSources }
@@ -735,6 +735,8 @@ Panel {
   }
 
   BarIconButton {
+    opacity: root.setting("compact", false) ? 0 : 1
+    enabled: !root.setting("compact", false)
     id: button
     anchors.fill: parent
     bar: root.bar

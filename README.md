@@ -69,3 +69,27 @@ every two seconds and calls Firefox's theme API when it changes. Firefox
 release builds require the add-on to be signed for permanent installation;
 `about:debugging` can load it temporarily for development. The menu CSS is
 separate from the live theme API and still needs a browser restart.
+
+## Control center and wallpapers
+
+Press **Super + F12** or click the network and audio cluster for quick settings.
+The Wi-Fi and Bluetooth tiles toggle the radios. The tiles below them open
+the full device panels. The volume label toggles mute. Brightness appears
+when the focused display supports it. Keep the four compact device widgets
+in `shell.json` so their controls and shortcuts remain available. Remove
+`"compact": true` to show their individual bar buttons again.
+
+Right-click the cluster or select **Notifications** to browse the ten most
+recent archived notifications grouped by app. Click a group to expand it.
+Clearing the archive leaves live popups alone.
+
+**Super + Ctrl + Space** opens the searchable wallpaper picker. It includes
+bundled theme backgrounds, `~/Pictures/Wallpapers` and per-theme folders
+under `~/.config/yavaos/backgrounds/`. The regular picker preserves colors.
+
+Choose **Wallpaper colors** in the control center or Style menu to generate
+a dark palette from a still image. This requires Python Pillow
+(`python-pillow` on Arch). The generated colors use Yava Midnight as a base
+and survive appearance changes. Selecting a named theme restores its stock
+colors. You can also apply a file directly with
+`yavaos-wallpapers --dynamic "/path/to/image.jpg"`.
