@@ -7,7 +7,8 @@ function normalizeEntry(value) {
   var type = String(value.type || value.kind || "")
   if (type === "text") {
     var text = String(value.text || "")
-    return text.trim().length > 0 ? { type: "text", text: text } : null
+    if (!text.trim()) return null
+    return value.pinned === true ? { type: "text", text: text, pinned: true } : { type: "text", text: text }
   }
 
   if (type === "image") {
@@ -18,6 +19,7 @@ function normalizeEntry(value) {
       path: path,
       mime: String(value.mime || "image/png")
     }
+    if (value.pinned === true) entry.pinned = true
     if (value.capturedAt !== undefined && value.capturedAt !== null)
       entry.capturedAt = String(value.capturedAt)
     return entry
@@ -57,16 +59,30 @@ function addEntry(history, entry, limit) {
   if (max === 0) return []
 
   var key = entryKey(normalized)
-  var next = [normalized]
   var values = Array.isArray(history) ? history : []
-
-  for (var i = 0; i < values.length && next.length < max; i++) {
+  var rest = []
+  for (var i = 0; i < values.length; i++) {
     var existing = normalizeEntry(values[i])
-    if (!existing || entryKey(existing) === key) continue
-    next.push(existing)
+    if (!existing) continue
+    if (entryKey(existing) === key) {
+      if (existing.pinned) normalized.pinned = true
+    } else rest.push(existing)
   }
+  return pinsFirst([normalized].concat(rest)).slice(0, max)
+}
 
-  return next
+function pinsFirst(values) {
+  return values.filter(function(e) { return e.pinned })
+    .concat(values.filter(function(e) { return !e.pinned }))
+}
+
+function togglePin(history, index) {
+  if (!history[index]) return history.slice()
+  var next = history.slice()
+  var entry = normalizeEntry(next.splice(index, 1)[0])
+  if (entry.pinned) delete entry.pinned
+  else entry.pinned = true
+  return pinsFirst([entry].concat(next))
 }
 
 function removeEntryAt(history, index) {
@@ -207,7 +223,7 @@ function displayRows(history, query, limit, tr, trn, fmt) {
     rows.push({
       entryType: isFile ? "file" : entry.type,
       fullText: isImage ? "" : fullText(entry),
-      previewText: previewText(entry, tr, trn, fmt),
+      previewText: (values[i].pinned ? "★  " : "") + previewText(entry, tr, trn, fmt),
       previewImage: previewPath,
       path: isImage ? String(entry.path || "") : (isFile && paths.length === 1 ? paths[0] : ""),
       mime: isImage ? String(entry.mime || "image/png") : "text/plain",
@@ -225,6 +241,7 @@ if (typeof module !== "undefined") {
     entryKey: entryKey,
     parseHistory: parseHistory,
     addEntry: addEntry,
+    togglePin: togglePin,
     removeEntryAt: removeEntryAt,
     clearHistory: clearHistory,
     parseEntryJson: parseEntryJson,

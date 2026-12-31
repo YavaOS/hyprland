@@ -8,8 +8,10 @@ source_dir="$HOME/.config/yavaos/themes/$name"
 [[ -d $source_dir ]] || { echo "Unknown theme: $name" >&2; exit 1; }
 current="$HOME/.config/yavaos/current"
 mkdir -p "$current"
+exec 9>"$current/.theme.lock"
+flock 9
 staging=$(mktemp -d "$current/.theme-next.XXXXXXXX")
-cleanup() { [[ -d $staging ]] && rm -rf -- "$staging"; }
+cleanup() { rm -rf -- "$staging"; }
 trap cleanup EXIT
 cp -a "$source_dir/." "$staging/"
 if [[ ! -f $staging/colors.toml ]]; then
@@ -26,30 +28,4 @@ YAVAOS_NEXT_THEME_DIR="$staging" yavaos-theme-set-templates
 preset=${YAVAOS_APPEARANCE:-$(cat "$current/theme/appearance.name" 2>/dev/null || echo glass)}
 [[ $preset =~ ^(glass|minimal|material)$ ]] || { echo "Invalid appearance" >&2; exit 2; }
 yavaos-appearance-render "$staging" "$HOME/.config/yavaos/appearance/$preset.toml"
-previous="$current/theme.previous.$(date +%s%N)"
-if [[ -e $current/theme || -L $current/theme ]]; then
-  mv -- "$current/theme" "$previous"
-fi
-mv -- "$staging" "$current/theme"
-trap - EXIT
-printf '%s\n' "$name" >"$current/theme.name"
-chrome_theme_manifest="$HOME/.config/chromium/extensions/chrome-theme/manifest.json"
-if [[ -f $current/theme/chromium-theme.json && -d ${chrome_theme_manifest%/*} ]]; then
-  cp -- "$current/theme/chromium-theme.json" "$chrome_theme_manifest"
-fi
-background="$current/background"
-if [[ -n ${YAVAOS_PALETTE_IMAGE:-} ]]; then
-  ln -nsf -- "$YAVAOS_PALETTE_IMAGE" "$background"
-fi
-if [[ -L $background && ! -e $background ]]; then
-  rm -- "$background"
-fi
-if [[ ! -e $background ]]; then
-  first=$(find "$current/theme/backgrounds" -maxdepth 1 -type f -print -quit 2>/dev/null)
-  [[ -z $first ]] || ln -s "$first" "$background"
-fi
-if [[ -e $background ]]; then
-  yavaos-shell -q background set "$(realpath "$background")" || true
-fi
-yavaos-shell -q shell applyTheme "$(base64 -w 0 "$current/theme/colors.toml")" "$(base64 -w 0 "$current/theme/shell.toml")" || true
-hyprctl reload >/dev/null 2>&1 || true
+yavaos-theme-commit "$name" "$staging"

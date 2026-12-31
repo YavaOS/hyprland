@@ -363,6 +363,21 @@ Item {
             if (root.filterText) root.setFilter("")
             else root.close()
             event.accepted = true
+          } else if (event.key === Qt.Key_P && (event.modifiers & Qt.ControlModifier)) {
+            if (displayModel.count) {
+              var index = displayModel.get(root.selectedIndex).historyIndex
+              var selectedKey = root.entryKey(root.history[index])
+              root.history = ClipboardHistory.togglePin(root.history, index)
+              root.saveHistory()
+              root.rebuildDisplay()
+              for (var i = 0; i < displayModel.count; i++) {
+                if (root.entryKey(root.history[displayModel.get(i).historyIndex]) === selectedKey) {
+                  root.selectAbsolute(i)
+                  break
+                }
+              }
+            }
+            event.accepted = true
           } else if (Util.editsFilter(event, root.filterText)) {
             root.setFilter(Util.editedFilter(event, root.filterText))
             event.accepted = true
@@ -439,7 +454,7 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            text: root.filterText || Commons.I18n.t("clipboard.search")
+            text: root.filterText || (Commons.I18n.t("clipboard.search") + "    ·    Ctrl+P  ★")
             color: root.foreground
             opacity: root.filterText ? 1 : 0.58
             font.family: root.fontFamily

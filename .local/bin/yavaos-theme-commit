@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+# yavaos:hidden=true
+"""Swap three related paths on the same filesystem under the caller's lock."""
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+current = Path.home() / ".config/yavaos/current"
+backup = current / ".theme-undo"
+fields = ("theme", "theme.name", "background")
+
+
+def move(source, target, changes):
+    for field in fields:
+        path = source / field
+        if path.exists() or path.is_symlink():
+            path.rename(target / field)
+            changes.append((path, target / field))
+
+
+def commit(temp):
+    incoming = temp / "incoming"
+    outgoing = temp / "outgoing"
+    outgoing.mkdir()
+    if len(sys.argv) == 1:
+        incoming = backup
+        if not (backup / "theme.name").is_file():
+            sys.exit("No previous theme available")
+    else:
+        name, staging = sys.argv[1:]
+        incoming.mkdir()
+        Path(staging).rename(incoming / "theme")
+        (incoming / "theme.name").write_text(name + "\n")
+        image = os.environ.get("YAVAOS_PALETTE_IMAGE")
+        background = current / "background"
+        if image:
+            (incoming / "background").symlink_to(Path(image).absolute())
+        elif background.is_symlink():
+            (incoming / "background").symlink_to(background.readlink())
+        elif background.is_file():
+            os.link(background, incoming / "background")
+    subprocess.run(["yavaos-doctor", "--theme", incoming / "theme"], check=True,
+                   stdout=sys.stderr)
+    changes = []
+    try:
+        move(current, outgoing, changes)
+        move(incoming, current, changes)
+        background = current / "background"
+        if not background.exists():
+            first = next((p for p in sorted((current / "theme/backgrounds").glob("*"))
+                          if p.is_file()), None)
+            if first:
+                background.unlink(missing_ok=True)
+                background.symlink_to(first)
+                if not any(dst == background for _, dst in changes):
+                    changes.append((incoming / "background", background))
+        if backup.exists():
+            backup.rename(temp / "older")
+            changes.append((backup, temp / "older"))
+        outgoing.rename(backup)
+    except BaseException:
+        for original, moved in reversed(changes):
+            moved.rename(original)
+        raise
+
+
+try:
+    with tempfile.TemporaryDirectory(dir=current) as folder:
+        commit(Path(folder))
+    subprocess.run(["yavaos-theme-refresh"], check=True)
+except (OSError, subprocess.SubprocessError) as error:
+    sys.exit(str(error))

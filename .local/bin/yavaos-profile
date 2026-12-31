@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+# yavaos:summary=Select a monitor or desktop session profile
+import argparse
+import contextlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+profiles = {"session": ("default", "development", "gaming", "presentation", "battery"),
+            "monitor": ("default", "auto", "extend", "mirror")}
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("kind", choices=profiles)
+parser.add_argument("name", nargs="?")
+args = parser.parse_args()
+state = Path(os.getenv("XDG_STATE_HOME") or Path.home()/".local/state") / "yavaos"
+path = state / (args.kind + ".profile")
+previous = path.read_text() if path.exists() else "default\n"
+if not args.name:
+    print(previous.partition("\n")[0] or "default")
+    raise SystemExit
+if args.name not in profiles[args.kind]:
+    parser.error("Choose " + ", ".join(profiles[args.kind]))
+
+def hypr(*command):
+    return subprocess.check_output(["hyprctl", *command], text=True, timeout=6)
+
+def save(value):
+    state.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile("w", dir=state, delete=False) as out:
+        out.write(value)
+    os.replace(out.name, path)
+
+try:
+    value = args.name + "\n"
+    if args.kind == "monitor" and args.name in ("extend", "mirror"):
+        monitors = json.loads(hypr("-j", "monitors", "all"))
+        names = [m["name"] for m in monitors if re.fullmatch(r"[\w.-]+", m["name"], re.ASCII)]
+        internal = next((n for n in names if n.startswith(("eDP-", "LVDS-", "DSI-"))), None)
+        external = next((n for n in names if n != internal), None)
+        if not internal or not external:
+            parser.error("Connect a laptop panel and an external display first")
+        value += internal + "\n" + external + "\n"
+    save(value)
+    try:
+        if hypr("reload").strip().lower() != "ok":
+            raise ValueError("Hyprland refused to reload")
+        errors = hypr("configerrors").strip()
+        if errors:
+            raise ValueError(errors)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        save(previous)
+        with contextlib.suppress(OSError, subprocess.SubprocessError):
+            hypr("reload")
+        raise
+    print(args.kind, args.name)
+except (OSError, ValueError, subprocess.SubprocessError) as error:
+    parser.exit(1, f"Profile change failed: {error}\n")

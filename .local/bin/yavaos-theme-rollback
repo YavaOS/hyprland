@@ -1,0 +1,6 @@
+#!/bin/bash
+# yavaos:summary=Restore the last theme, appearance and wallpaper
+set -euo pipefail
+exec 9>"$HOME/.config/yavaos/current/.theme.lock"
+flock 9
+exec yavaos-theme-commit

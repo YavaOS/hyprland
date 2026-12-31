@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+# yavaos:summary=Validate YavaOS, check dependencies and measure desktop responsiveness
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import statistics
+import subprocess
+import sys
+import tempfile
+import time
+import tomllib
+
+root = Path.home() / ".config/yavaos"
+packages = {
+    "hyprctl": "hyprland", "quickshell": "quickshell", "qs": "quickshell",
+    "jq": "jq", "wl-paste": "wl-clipboard", "wl-copy": "wl-clipboard",
+    "kitty": "kitty", "fcitx5": "fcitx5", "uwsm": "uwsm", "perl": "perl",
+    "xdg-terminal-exec": "xdg-terminal-exec", "flock": "util-linux",
+    "xdg-open": "xdg-utils", "ps": "procps-ng", "notify-send": "libnotify",
+}
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def table(file):
+    with file.open("rb") as stream:
+        return tomllib.load(stream)
+
+
+def palette(folder):
+    colors = table(folder / "colors.toml")
+    for key in ("accent", "background", "foreground"):
+        require(re.fullmatch("#[0-9a-fA-F]{6}", str(colors.get(key))), f"invalid {key}")
+
+
+def rendered(folder):
+    palette(folder)
+    table(folder / "shell.toml")
+    for name in ("hyprland.lua", "shell.toml", "appearance.lua"):
+        text = (folder / name).read_text()
+        require(text.strip() and "{{" not in text, f"invalid generated {name}")
+
+
+def preset(file):
+    settings = table(file)
+    for key in ("gaps_in", "gaps_out", "border_size", "rounding"):
+        value = settings["window"][key]
+        require(type(value) is int and value >= 0, f"invalid {key}")
+    for key in ("blur", "shadow"):
+        require(type(settings["window"][key]) is bool, f"invalid {key}")
+    require(settings["controls"]["motion-ms"] > 0, "invalid motion duration")
+
+
+def shell():
+    data = json.loads((root / "shell.json").read_text())
+    require(data["version"] == 1, "expected shell configuration version 1")
+    require(data["bar"]["position"] in ("left", "right", "top", "bottom"), "bar position")
+    for entries in data["bar"]["layout"].values():
+        require(isinstance(entries, list), "bar layout requires arrays")
+        for entry in entries:
+            name = entry.get("id") if isinstance(entry, dict) else entry
+            require(isinstance(name, str) and name.strip(), "missing widget id")
+    for key in ("plugins", "disabledPlugins"):
+        require(isinstance(data.get(key, []), list), f"invalid {key}")
+
+
+def menu():
+    raw = (root / "yavaos-menu.jsonc").read_text()
+    raw = re.sub(r"(?m)^\s*//[^\n]*", "", raw)
+    items = json.loads(re.sub(r",(\s*[}\]])", r"\1", raw))
+    for key, item in items.items():
+        parent = item.get("parent", key.rpartition(".")[0])
+        require(parent in ("", "root") or parent in items, f"unknown parent for {key}")
+        require(isinstance(item.get("label", key), str), f"invalid label for {key}")
+
+
+def diagnostics(args):
+    errors = []
+
+    def check(label, test, *values):
+        try:
+            test(*values)
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.SubprocessError) as error:
+            errors.append(f"{label} — {error}")
+
+    if args.theme:
+        check(args.theme, rendered, args.theme)
+    elif not args.deps:
+        check("shell.json", shell)
+        check("menu", menu)
+        check("current theme", rendered, root / "current/theme")
+        for name in ("glass", "material", "minimal"):
+            check(name, preset, root / "appearance" / (name + ".toml"))
+        for folder in sorted((root / "themes").glob("*/colors.toml")):
+            check(folder.parent.name, palette, folder.parent)
+        if not errors:
+            print("Configuration OK")
+    if not (args.validate or args.theme):
+        missing = sorted({pkg for cmd, pkg in packages.items() if not shutil.which(cmd)})
+        if args.install and missing:
+            if not shutil.which("pacman"):
+                errors.append("Automatic installation requires pacman")
+            else:
+                check("pacman", subprocess.check_call, ["sudo", "pacman", "-S", "--needed", *missing])
+        for cmd, pkg in packages.items():
+            if not shutil.which(cmd):
+                errors.append(f"Missing {cmd} (package {pkg})")
+        if not args.deps:
+            if not (root / "current/background").exists():
+                print("Warning — choose a local wallpaper with yavaos-wallpapers")
+            if os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or args.profile:
+                check("Hyprland", probe, ["hyprctl", "-j", "monitors"], args.profile)
+                check("Quickshell", probe, ["yavaos-shell", "shell", "ping"], args.profile)
+                check("Hyprland configuration", config_errors)
+            else:
+                print("No live Hyprland session detected")
+            if args.profile:
+                check("Process sample", subprocess.check_call,
+                      ["ps", "-C", "Hyprland,quickshell,qs", "-o", "pid,comm,pcpu,rss,etime"])
+    for error in errors:
+        print("ERROR", error)
+    if not args.theme or errors:
+        print(f"{len(errors)} issue(s)")
+    return bool(errors)
+
+
+def config_errors():
+    result = subprocess.check_output(["hyprctl", "configerrors"], text=True, timeout=5)
+    require(not result.strip(), result.strip())
+
+
+def probe(command, profile):
+    samples = []
+    for _ in range(5 if profile else 1):
+        start = time.perf_counter()
+        subprocess.check_output(command, timeout=5)
+        samples.append((time.perf_counter() - start) * 1000)
+    print(f"{command[0]} median {statistics.median(samples):.1f} ms over {len(samples)} call(s)")
+
+
+parser = argparse.ArgumentParser()
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument("--validate", action="store_true", help="offline configuration checks")
+mode.add_argument("--theme", type=Path, help=argparse.SUPPRESS)
+mode.add_argument("--deps", action="store_true", help="check core programs only")
+mode.add_argument("--profile", action="store_true", help="sample live IPC, CPU and RSS")
+mode.add_argument("--report", action="store_true", help="open a diagnostic report")
+parser.add_argument("--install", action="store_true", help="install missing packages with pacman")
+args = parser.parse_args()
+if args.install and not args.deps:
+    parser.error("--install requires --deps")
+if args.report:
+    folder = Path(os.getenv("XDG_CACHE_HOME") or Path.home()/".cache") / "yavaos"
+    folder.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=folder, delete=False) as report:
+        subprocess.run([sys.executable, __file__, "--profile"], stdout=report, stderr=subprocess.STDOUT)
+    file = folder / "diagnostics.txt"
+    os.replace(report.name, file)
+    os.execlp("xdg-open", "xdg-open", str(file))
+sys.exit(diagnostics(args))

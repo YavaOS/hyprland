@@ -135,3 +135,6 @@ o.bind("SUPER + CTRL + L", "Lock system", "yavaos-system-lock")
 o.bind("SUPER + SLASH", "Apps", { menu = "apps" })
 o.bind("SUPER + L", "Lock system", "yavaos-system-lock")
 o.bind("XF86PowerOff", "Power menu", { menu = "system" }, { locked = true })
+
+o.bind("SUPER + F7", "Workspace overview", "yavaos-overview")
+o.bind("SUPER + F8", "Command palette", { menu = "commands" })

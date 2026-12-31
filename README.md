@@ -93,3 +93,60 @@ a dark palette from a still image. This requires Python Pillow
 and survive appearance changes. Selecting a named theme restores its stock
 colors. You can also apply a file directly with
 `yavaos-wallpapers --dynamic "/path/to/image.jpg"`.
+
+## Desktop tools
+
+| Shortcut | Action |
+| --- | --- |
+| Super + F7 | Open the ten-workspace overview on the focused display |
+| Super + F8 | Search desktop commands, settings and applications |
+| Super + Ctrl + H | Choose a monitor profile |
+| Super + V, then Ctrl + P | Pin or unpin the selected clipboard entry |
+
+In the overview press 1–9 or 0, click a window to focus it, or drag a window
+to another workspace. Escape closes the overview. The grid takes a snapshot
+of the window list when opened. Live thumbnails require Quickshell's
+ScreencopyView and Hyprland toplevel export. Ambiguous titles use labels.
+Clipboard pins stay above new copies. Delete and Clear History remove pins too.
+
+Session and monitor profiles are independent. Run either command without
+a profile name to print the current selection.
+
+```sh
+yavaos-profile session development
+yavaos-profile monitor extend
+```
+
+- Session choices include `development` for compact tiling, `gaming` for
+  borderless windows, `presentation` for stronger borders and a visible
+  pointer, and `battery` for fewer effects. These adjust Hyprland visuals only.
+- Monitor choices include `auto` for compositor placement, `extend` and
+  `mirror` for the laptop panel and first external connector detected when
+  selected. Reselect after changing docks. Existing monitor toggles can
+  override these settings.
+- Use `default` for either profile to restore your normal configuration.
+  Profile selections persist in `$XDG_STATE_HOME/yavaos` or
+  `~/.local/state/yavaos` and trigger a Hyprland reload.
+
+## Maintenance
+
+Python 3.11+ is required. With the symlink installer, run `./install.sh`
+again to link new commands. Existing destinations are kept. Symlinked
+configuration changes, including generated themes, affect the checkout.
+Restart the YavaOS shell and reload Hyprland after updating existing configs.
+
+| Command | Purpose |
+| --- | --- |
+| `./install.sh --check` | Check core desktop executables |
+| `./install.sh --install-deps` | Install missing core packages through sudo and pacman on Arch |
+| `yavaos-doctor --validate` | Check shell, menu, palettes, presets and current generated theme offline |
+| `yavaos-doctor` | Check dependencies, configuration and available live services |
+| `yavaos-doctor --profile` | Measure median latency over five CLI calls per service and show process CPU and RSS in KiB |
+| `yavaos-doctor --report` | Save and open the latest profiling report in the YavaOS cache |
+| `yavaos-theme-rollback` | Swap the current and previous generated theme, appearance and wallpaper reference |
+
+Theme switches validate generated files before activation and keep one undo
+snapshot under `current/.theme-undo`. External wallpapers must remain on disk.
+The first switch with the new tools creates the undo snapshot. Live theme
+refresh is best effort. Run `tests/desktop.sh` with Node.js available for
+isolated regression tests. The tests use a simulated compositor.

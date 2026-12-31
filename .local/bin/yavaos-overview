@@ -1,0 +1,3 @@
+#!/bin/bash
+# yavaos:summary=Preview, switch and move windows between workspaces
+exec quickshell -n -p "$HOME/.config/yavaos/overview"

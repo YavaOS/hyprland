@@ -1,0 +1,13 @@
+#!/bin/bash
+# yavaos:hidden=true
+current="$HOME/.config/yavaos/current"
+chrome_theme_manifest="$HOME/.config/chromium/extensions/chrome-theme/manifest.json"
+if [[ -f $current/theme/chromium-theme.json && -d ${chrome_theme_manifest%/*} ]]; then
+  cp -- "$current/theme/chromium-theme.json" "$chrome_theme_manifest"
+fi
+background="$current/background"
+if [[ -e $background ]]; then
+  yavaos-shell -q background set "$(realpath "$background")" || true
+fi
+yavaos-shell -q shell applyTheme "$(base64 -w 0 "$current/theme/colors.toml")" "$(base64 -w 0 "$current/theme/shell.toml")" || true
+hyprctl reload >/dev/null 2>&1 || true
