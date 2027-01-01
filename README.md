@@ -98,7 +98,8 @@ colors. You can also apply a file directly with
 
 | Shortcut                 | Action                                                 |
 | ------------------------ | ------------------------------------------------------ |
-| Super + F7               | Open the ten-workspace overview on the focused display |
+| Alt + Tab                | Switch windows across workspaces. Hold Alt and tap Tab to advance, Shift + Tab to go back, then release Alt to focus. Escape cancels. |
+| Super + Tab or Super + F7 | Open the ten-workspace overview on the focused display |
 | Super + F8               | Search desktop commands, settings and applications     |
 | Super + Ctrl + H         | Choose a monitor profile                               |
 | Super + V, then Ctrl + P | Pin or unpin the selected clipboard entry              |
