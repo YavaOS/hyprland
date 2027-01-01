@@ -6,8 +6,7 @@ hl.config({
     kb_layout = "us,ir",
     kb_variant = "",
     kb_model = "",
-    -- Handle Caps Lock in bindings so Super+Caps Lock never switches first.
-    kb_options = "caps:none",
+    kb_options = "",
     kb_rules = "",
     follow_mouse = 1,
     sensitivity = 0,

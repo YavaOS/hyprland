@@ -1,4 +1,6 @@
-o.bind("SUPER + SPACE", "YavaOS menu", { menu = "root" })
+-- Release bindings skip the menu when Super is used in a shortcut.
+o.bind("SUPER + Super_L", "YavaOS menu", "yavaos-menu toggle root", { release = true })
+o.bind("SUPER + Super_R", "YavaOS menu", "yavaos-menu toggle root", { release = true })
 o.bind("SUPER + ALT + SPACE", "Apps", { menu = "apps" })
 o.bind("SUPER + CTRL + E", "Emojis", { panel = "yavaos.emojis" })
 o.bind("SUPER + CTRL + C", "Capture menu", { menu = "capture" })
