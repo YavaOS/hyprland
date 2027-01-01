@@ -106,8 +106,8 @@ colors. You can also apply a file directly with
 
 In the overview press 1–9 or 0, click a window to focus it, or drag a window
 to another workspace. Escape closes the overview. The grid takes a snapshot
-of the window list when opened. Live thumbnails require Quickshell's
-ScreencopyView and Hyprland toplevel export. Ambiguous titles use labels.
+of the window list when opened. Thumbnails are captured once per opening using
+Quickshell's ScreencopyView and Hyprland toplevel export.
 Clipboard pins stay above new copies. Delete and Clear History remove pins too.
 
 Session and monitor profiles are independent. Run either command without

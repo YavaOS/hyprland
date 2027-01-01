@@ -4,49 +4,64 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 
+import qs.Commons as Commons
+
 PanelWindow {
     id: panel
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) || Quickshell.screens[0]
-    visible: true
+    visible: false
+    WlrLayershell.namespace: "yavaos-overview"
     anchors { left: true; right: true; top: true; bottom: true }
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     color: "#df101216"
-    property var clients: []
-    property color accent: "#a6b8ff"
+    property var byWorkspace: ({})
 
-    FileView {
-        id: palette
-        path: Quickshell.env("HOME") + "/.config/yavaos/current/theme/colors.toml"
-        onLoaded: {
-            const match = text().match(/^accent\s*=\s*"(#[a-f0-9]{6})"/im)
-            if (match) panel.accent = match[1]
-        }
+    GlobalShortcut {
+        appid: "yavaos"
+        name: "overview"
+        description: "Workspace overview"
+        onPressed: panel.toggle()
     }
 
-    Process {
-        running: true
-        command: ["hyprctl", "-j", "clients"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    panel.clients = JSON.parse(text).filter(c => c.mapped && /^0x[0-9a-f]+$/i.test(c.address))
-                } catch (e) { console.warn(e) }
-            }
-        }
+    IpcHandler {
+        target: "overview"
+        function toggle(): void { panel.toggle() }
     }
 
-    // Only associate unambiguous titles with Wayland capture handles.
-    function captureFor(client) {
-        const matches = ToplevelManager.toplevels.values.filter(t => t.title === client.title)
-        return client.title && matches.length === 1 &&
-            clients.filter(c => c.title === client.title).length === 1 ? matches[0] : null
+    function toggle() {
+        if (visible) {
+            dismiss()
+            return
+        }
+
+        // Snapshot membership once so tiles stay put during drag and drop.
+        const groups = {}
+        for (const window of Hyprland.toplevels.values) {
+            const slot = window.workspace?.id
+            if (!(slot >= 1 && slot <= 10)) continue
+            const address = "0x" + window.address.replace(/^0x/i, "")
+            if (!/^0x[0-9a-f]+$/i.test(address)) continue
+            if (!groups[slot]) groups[slot] = []
+            groups[slot].push({
+                address: address,
+                window: window,
+                title: window.wayland?.title || window.lastIpcObject.title || window.lastIpcObject.class
+            })
+        }
+        byWorkspace = groups
+        visible = true
+    }
+
+    function dismiss() {
+        visible = false
+        byWorkspace = {}
     }
 
     function dispatch(expression) {
         Quickshell.execDetached(["hyprctl", "dispatch", expression])
-        Qt.quit()
+        panel.dismiss()
     }
     function focusSlot(slot) {
         dispatch('hl.dsp.focus({ workspace = "' + slot + '" })')
@@ -56,11 +71,11 @@ PanelWindow {
         anchors.fill: parent
         focus: true
         Keys.onPressed: event => {
-            if (event.key === Qt.Key_Escape) Qt.quit()
+            if (event.key === Qt.Key_Escape) panel.dismiss()
             if (event.key >= Qt.Key_0 && event.key <= Qt.Key_9)
                 panel.focusSlot((event.key - Qt.Key_0) || 10)
         }
-        MouseArea { anchors.fill: parent; onClicked: Qt.quit() }
+        MouseArea { anchors.fill: parent; onClicked: panel.dismiss() }
         Text {
             anchors.bottom: grid.top
             anchors.bottomMargin: 16
@@ -85,11 +100,11 @@ PanelWindow {
                     radius: 16
                     color: target.containsDrag ? "#424b68" : "#ef22262e"
                     border.width: target.containsDrag || Hyprland.focusedWorkspace?.id === slot ? 2 : 0
-                    border.color: panel.accent
+                    border.color: Commons.Color.accent
                     Text {
                         x: 14; y: 10
                         text: card.slot + "    ·    " + windows.count
-                        color: panel.accent
+                        color: Commons.Color.accent
                         font.bold: true
                     }
                     MouseArea { anchors.fill: parent; onClicked: panel.focusSlot(card.slot) }
@@ -109,7 +124,7 @@ PanelWindow {
                         columns: Math.max(1, Math.ceil(Math.sqrt(windows.count)))
                         Repeater {
                             id: windows
-                            model: panel.clients.filter(c => c.workspace.id === card.slot)
+                            model: panel.byWorkspace[card.slot] || []
                             Item {
                                 id: tile
                                 required property var modelData
@@ -132,8 +147,8 @@ PanelWindow {
                                     }
                                     ScreencopyView {
                                         id: view
-                                        captureSource: panel.captureFor(preview.client)
-                                        live: true
+                                        captureSource: preview.client.window?.wayland ?? null
+                                        live: !hasContent
                                         constraintSize: Qt.size(preview.width, Math.max(1, preview.height - 26))
                                         anchors.horizontalCenter: parent.horizontalCenter
                                     }
@@ -143,7 +158,7 @@ PanelWindow {
                                         width: parent.width
                                         horizontalAlignment: Text.AlignHCenter
                                         textFormat: Text.PlainText
-                                        text: preview.client.title || preview.client.class
+                                        text: preview.client.title
                                         elide: Text.ElideRight
                                         color: "white"
                                     }
