@@ -1,6 +1,6 @@
 {
   "bar": {
-    "background": "glassy",
+    "background": "opaque",
     "layout": {
       "center": [
         {
@@ -44,23 +44,23 @@
           "id": "yavaos.tray"
         },
         {
-          "id": "yavaos.bluetooth",
-          "compact": true
+          "compact": true,
+          "id": "yavaos.bluetooth"
         },
         {
-          "id": "yavaos.network",
-          "compact": true
+          "compact": true,
+          "id": "yavaos.network"
         },
         {
-          "id": "yavaos.audio",
-          "compact": true
+          "compact": true,
+          "id": "yavaos.audio"
         },
         {
           "id": "yavaos.microphone"
         },
         {
-          "id": "yavaos.monitor",
-          "compact": true
+          "compact": true,
+          "id": "yavaos.monitor"
         },
         {
           "id": "yavaos.power"

@@ -47,5 +47,5 @@ cyan = "#94e2d5"
 white = "#f5e0dc"
 # yavaos-glass begin
 [window]
-opacity = 0.65
+opacity = 0.98
 # yavaos-glass end

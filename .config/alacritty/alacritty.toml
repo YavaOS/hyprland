@@ -7,9 +7,9 @@ TERM = "xterm-256color"
 osc52 = "CopyPaste"
 
 [font]
-normal = { family = "JetBrainsMono Nerd Font" }
-bold = { family = "JetBrainsMono Nerd Font" }
-italic = { family = "JetBrainsMono Nerd Font" }
+normal = { family = "VictorMono Nerd Font" }
+bold = { family = "VictorMono Nerd Font" }
+italic = { family = "VictorMono Nerd Font" }
 size = 15
 
 [window]

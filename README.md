@@ -26,7 +26,7 @@ The copy commands overwrite matching files. Back up any existing configuration y
 ## Appearance
 
 Theme switching requires Python 3.11 or newer. Install Inter, Vazirmatn,
-JetBrainsMono Nerd Font and Symbols Nerd Font Mono for the intended Latin,
+VictorMono Nerd Font and Symbols Nerd Font Mono for the intended Latin,
 Persian, terminal and icon glyphs. Yava Midnight specifies Papirus-Dark.
 
 ```sh
@@ -35,11 +35,11 @@ yavaos-appearance material
 yavaos-appearance                 # show the active preset
 ```
 
-| Preset | Bar | Window / panel radius | Surface opacity | Base motion |
-| --- | ---: | ---: | ---: | ---: |
-| `glass` | 36 px | 12 / 18 px | 85% | 180 ms |
-| `minimal` | 28 px | 4 / 6 px | 100% | 90 ms |
-| `material` | 40 px | 16 / 24 px | 96% | 240 ms |
+| Preset     |   Bar | Window / panel radius | Surface opacity | Base motion |
+| ---------- | ----: | --------------------: | --------------: | ----------: |
+| `glass`    | 36 px |            12 / 18 px |             85% |      180 ms |
+| `minimal`  | 28 px |              4 / 6 px |            100% |       90 ms |
+| `material` | 40 px |            16 / 24 px |             96% |      240 ms |
 
 The selected preset persists across palette changes.
 To return to the bundled look, run `yavaos-theme-set catppuccin` followed by
@@ -96,12 +96,12 @@ colors. You can also apply a file directly with
 
 ## Desktop tools
 
-| Shortcut | Action |
-| --- | --- |
-| Super + F7 | Open the ten-workspace overview on the focused display |
-| Super + F8 | Search desktop commands, settings and applications |
-| Super + Ctrl + H | Choose a monitor profile |
-| Super + V, then Ctrl + P | Pin or unpin the selected clipboard entry |
+| Shortcut                 | Action                                                 |
+| ------------------------ | ------------------------------------------------------ |
+| Super + F7               | Open the ten-workspace overview on the focused display |
+| Super + F8               | Search desktop commands, settings and applications     |
+| Super + Ctrl + H         | Choose a monitor profile                               |
+| Super + V, then Ctrl + P | Pin or unpin the selected clipboard entry              |
 
 In the overview press 1–9 or 0, click a window to focus it, or drag a window
 to another workspace. Escape closes the overview. The grid takes a snapshot
@@ -135,15 +135,15 @@ again to link new commands. Existing destinations are kept. Symlinked
 configuration changes, including generated themes, affect the checkout.
 Restart the YavaOS shell and reload Hyprland after updating existing configs.
 
-| Command | Purpose |
-| --- | --- |
-| `./install.sh --check` | Check core desktop executables |
-| `./install.sh --install-deps` | Install missing core packages through sudo and pacman on Arch |
-| `yavaos-doctor --validate` | Check shell, menu, palettes, presets and current generated theme offline |
-| `yavaos-doctor` | Check dependencies, configuration and available live services |
-| `yavaos-doctor --profile` | Measure median latency over five CLI calls per service and show process CPU and RSS in KiB |
-| `yavaos-doctor --report` | Save and open the latest profiling report in the YavaOS cache |
-| `yavaos-theme-rollback` | Swap the current and previous generated theme, appearance and wallpaper reference |
+| Command                       | Purpose                                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------------------------ |
+| `./install.sh --check`        | Check core desktop executables                                                             |
+| `./install.sh --install-deps` | Install missing core packages through sudo and pacman on Arch                              |
+| `yavaos-doctor --validate`    | Check shell, menu, palettes, presets and current generated theme offline                   |
+| `yavaos-doctor`               | Check dependencies, configuration and available live services                              |
+| `yavaos-doctor --profile`     | Measure median latency over five CLI calls per service and show process CPU and RSS in KiB |
+| `yavaos-doctor --report`      | Save and open the latest profiling report in the YavaOS cache                              |
+| `yavaos-theme-rollback`       | Swap the current and previous generated theme, appearance and wallpaper reference          |
 
 Theme switches validate generated files before activation and keep one undo
 snapshot under `current/.theme-undo`. External wallpapers must remain on disk.
